@@ -140,25 +140,18 @@ public class PostServiceImpl implements PostService {
 
         Post post = new Post();
 
-        // ---------------- IMAGE UPLOAD ----------------
-        if (image != null && !image.isEmpty()) {
-            try {
-                Path uploadDir = Paths.get("uploads/places").toAbsolutePath().normalize();
-                Files.createDirectories(uploadDir);
 
-                String fileName = UUID.randomUUID() + "_" + image.getOriginalFilename();
-                Path targetLocation = uploadDir.resolve(fileName);
+     // ---------------- IMAGE UPLOAD ----------------
+     if (image != null && !image.isEmpty()) {
 
-                Files.copy(image.getInputStream(), targetLocation, StandardCopyOption.REPLACE_EXISTING);
+         String imageUrl = fileStorageService.saveFile(image);
 
-                postDTO.setImageName(fileName);
-                postDTO.setImagePath("uploads/places/" + fileName);
-                postDTO.setPostUrl("/uploads/places/" + fileName);
+         postDTO.setImageName(image.getOriginalFilename());
+         postDTO.setImagePath(imageUrl);
+         postDTO.setPostUrl(imageUrl);
+         postDTO.setMediaUrls(List.of(imageUrl));
+     }
 
-            } catch (IOException e) {
-                e.printStackTrace();
-            }
-        }
 
         // ---------------- BASIC POST DATA ----------------
         post.setPostUrl(postDTO.getPostUrl());

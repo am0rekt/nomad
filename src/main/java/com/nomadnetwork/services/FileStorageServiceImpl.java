@@ -1,41 +1,47 @@
+
 package com.nomadnetwork.services;
 
+import java.util.Map;
+
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
-import java.util.UUID;
 
-
+import com.cloudinary.Cloudinary;
+import com.cloudinary.utils.ObjectUtils;
 
 @Service
-public class FileStorageServiceImpl implements FileStorageService{
+public class FileStorageServiceImpl implements FileStorageService {
 
-    private final String uploadDir = "uploads/places/";
+    private final Cloudinary cloudinary;
 
+    public FileStorageServiceImpl(
+            @Value("${CLOUDINARY_CLOUD_NAME}") String cloudName,
+            @Value("${CLOUDINARY_API_KEY}") String apiKey,
+            @Value("${CLOUDINARY_API_SECRET}") String apiSecret) {
+
+        Map<String, String> config = ObjectUtils.asMap(
+                "cloud_name", cloudName,
+                "api_key", apiKey,
+                "api_secret", apiSecret
+        );
+
+        this.cloudinary = new Cloudinary(config);
+    }
+
+    @Override
     public String saveFile(MultipartFile file) {
-    	try {
-            // Ensure directory exists
-            Path uploadPath = Paths.get(uploadDir);
-            if (!Files.exists(uploadPath)) {
-                Files.createDirectories(uploadPath);
-            }
+        try {
+            Map<?, ?> result = cloudinary.uploader().upload(
+                    file.getBytes(),
+                    ObjectUtils.asMap("folder", "nomad/places")
+            );
 
-            // Generate unique filename
-            String fileName = UUID.randomUUID() + "_" + file.getOriginalFilename();
-            Path filePath = uploadPath.resolve(fileName);
+            return (String) result.get("secure_url");
 
-            // Save file
-            Files.copy(file.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
-            
-
-            // Return path (you can customize this later to return URL)
-            return "/uploads/places/" + fileName;
-        } catch (IOException e) {
-            throw new RuntimeException("Failed to store file", e);
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to upload image to Cloudinary", e);
         }
     }
 }
+
