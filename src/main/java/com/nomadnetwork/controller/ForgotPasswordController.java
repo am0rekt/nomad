@@ -67,7 +67,7 @@ public class ForgotPasswordController {
         PasswordResetToken token = resetService.createResetTokenForUser(user);
 
         // Send reset link
-        String resetLink = "http://localhost:8080/reset-password?token=" + token.getToken();
+        String resetLink = "https://nomad-utm5.onrender.com/reset-password?token=" + token.getToken();
         emailService.sendResetEmail(user.getEmail(), resetLink);
 
         return "forgot-password";
