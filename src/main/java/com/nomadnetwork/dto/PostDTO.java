@@ -68,7 +68,10 @@ public class PostDTO {
         // safely set userName
         dto.setUserName(post.getUser() != null ? post.getUser().getUserName() : "Anonymous");
 
-        dto.setPlaceId(post.getPlace().getPlaceID());
+        if (post.getPlace() != null) {
+            dto.setPlaceId(post.getPlace().getPlaceID());
+            dto.setPlaceName(post.getPlace().getName());
+        }
         return dto;
     }
 

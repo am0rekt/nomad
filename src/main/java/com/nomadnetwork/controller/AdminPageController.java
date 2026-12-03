@@ -143,6 +143,12 @@ public class AdminPageController {
         return "admin/scams";
     }
     
+    @PostMapping("/scam/delete/{id}")
+    public String deleteScam(@PathVariable Long id) {
+        scamAlertRepository.deleteById(id);
+        return "redirect:/admin/scams";
+    }
+    
     @GetMapping("/reports")
     public String viewReports(Model model) {
 
