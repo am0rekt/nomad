@@ -72,6 +72,7 @@ public class PageController {
         model.addAttribute("posts",
                 postService.getPostsByPlaceId(placeId));
         model.addAttribute("scams", scamAlertService.getScamsByPlaceId(placeId));
+        model.addAttribute("currentUser", userService.getCurrentUser());
 
         return "places/place-details";
     }

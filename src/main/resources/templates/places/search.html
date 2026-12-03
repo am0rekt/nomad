@@ -1,93 +1,354 @@
+
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
+
 <head>
-    <title>Search Results</title>
-    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
-    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Search Results - Nomad Network</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <!-- Leaflet Map -->
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+
+        .search-header {
+            margin-bottom: 25px;
+        }
+
+        #map {
+            width: 100%;
+            height: 360px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            z-index: 1;
+        }
+
+        .place-card {
+            border: none;
+            border-radius: 10px;
+            transition: transform 0.2s ease,
+                        box-shadow 0.2s ease;
+        }
+
+        .place-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 6px 18px rgba(0,0,0,0.12) !important;
+        }
+
+        .place-description {
+            color: #6c757d;
+            font-size: 14px;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .map-section {
+            margin-bottom: 35px;
+        }
+
+        footer {
+            margin-top: 60px;
+        }
+    </style>
 </head>
-<body class="bg-gray-100">
-  <div class="container mx-auto p-6">
-    <h1 class="text-2xl font-bold mb-4">
-      Results for "<span th:text="${keyword}"></span>"
-    </h1>
 
-    <div id="map" class="w-full h-96 mt-8 rounded shadow"></div>
+<body class="bg-light">
 
-    <div th:if="${#lists.isEmpty(results)}" class="text-gray-500">
-      No places found.
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+    <div class="container">
+
+        <a class="navbar-brand fw-bold" href="/">
+            Nomad Network
+        </a>
+
+        <div class="ms-auto">
+            <a href="/" class="btn btn-outline-light btn-sm">
+                Back to Home
+            </a>
+        </div>
+
+    </div>
+</nav>
+
+
+<!-- MAIN CONTENT -->
+<div class="container py-5">
+
+    <!-- SEARCH HEADING -->
+    <div class="search-header">
+
+        <h2 class="fw-bold">
+            Search Results
+        </h2>
+
+        <p class="text-muted mb-0">
+            Results for
+            "<span class="fw-semibold text-dark"
+                  th:text="${keyword}">Place</span>"
+        </p>
+
     </div>
 
-	<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
-	     th:if="${!#lists.isEmpty(results)}">
 
-	  <a th:each="place : ${results}"
-	     th:href="@{/places/{id}(id=${place.placeId})}"
-	     class="block bg-white p-4 rounded shadow hover:shadow-lg transition"
-	     th:attr="data-lat=${place.latitude},
-	              data-lon=${place.longitude},
-	              data-name=${place.name},
-	              data-desc=${place.description}">
+    <!-- EMPTY RESULTS -->
+    <div th:if="${#lists.isEmpty(results)}"
+         class="card border-0 shadow-sm text-center p-5">
 
-	      <h2 class="text-xl font-semibold mb-2"
-	          th:text="${place.name}"></h2>
+        <h5 class="fw-bold">No places found</h5>
 
-	      <p class="text-gray-700"
-	         th:text="${place.description}"></p>
+        <p class="text-muted mb-3">
+            We couldn't find any places matching your search.
+            Try searching for another destination.
+        </p>
 
-	      <!-- 🔴 Scam Alert Section -->
-	      <div th:if="${place.scamCount > 0}"
-	           class="text-red-600 font-semibold mt-3 bg-red-50 p-2 rounded">
-	          ⚠ <span th:text="${place.scamCount}"></span>
-	          Scam Alert(s) Reported
-	      </div>
+        <div>
+            <a href="/" class="btn btn-primary btn-sm">
+                Explore Places
+            </a>
+        </div>
 
-	      <div th:if="${place.scamCount == 0}"
-	           class="text-green-600 mt-3">
-	          ✔ No Scam Reports
-	      </div>
+    </div>
 
-	      <p class="text-sm text-blue-500 mt-3">
-	          View posts →
-	      </p>
 
-	  </a>
+    <!-- RESULTS -->
+    <div th:if="${!#lists.isEmpty(results)}">
 
-	</div>
+        <!-- MAP -->
+        <section class="map-section">
 
-  <script>
+            <h5 class="fw-bold mb-3">
+                📍 Explore Locations
+            </h5>
+
+            <div id="map"></div>
+
+            <p id="map-message"
+               class="text-muted small mt-2 mb-0"
+               style="display:none;">
+                Map coordinates are not available for these places.
+            </p>
+
+        </section>
+
+
+        <!-- PLACE CARDS -->
+        <section>
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+
+                <h5 class="fw-bold mb-0">
+                    Places Found
+                </h5>
+
+                <span class="badge bg-secondary"
+                      th:text="${#lists.size(results)} + ' results'">
+                    0 results
+                </span>
+
+            </div>
+
+
+            <div class="row g-4">
+
+                <div class="col-md-6 col-lg-4"
+                     th:each="place : ${results}">
+
+                    <a th:href="@{/places/{id}(id=${place.placeId})}"
+                       class="text-decoration-none text-dark">
+
+                        <div class="card place-card shadow-sm h-100">
+
+                            <div class="card-body p-4">
+
+                                <!-- PLACE NAME -->
+                                <h5 class="fw-bold mb-2"
+                                    th:text="${place.name}">
+                                    Place Name
+                                </h5>
+
+
+                                <!-- DESCRIPTION -->
+                                <p class="place-description mb-3"
+                                   th:text="${place.description}">
+                                    Place description
+                                </p>
+
+
+                                <!-- SCAM STATUS -->
+                                <div th:if="${place.scamCount > 0}"
+                                     class="text-danger fw-semibold small bg-danger bg-opacity-10 p-2 rounded mb-3">
+
+                                    ⚠
+                                    <span th:text="${place.scamCount}">
+                                        0
+                                    </span>
+                                    Scam Alert(s) Reported
+
+                                </div>
+
+                                <div th:if="${place.scamCount == 0}"
+                                     class="text-success small fw-semibold mb-3">
+
+                                    ✔ No Scam Reports
+
+                                </div>
+
+
+                                <hr class="my-3">
+
+
+                                <!-- VIEW POSTS -->
+                                <span class="text-primary fw-semibold small">
+                                    View Traveller Experiences →
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    </a>
+
+                    <!-- MAP DATA -->
+                    <span class="map-place-data d-none"
+                          th:attr="data-lat=${place.latitude},
+                                   data-lon=${place.longitude},
+                                   data-name=${place.name},
+                                   data-url=@{/places/{id}(id=${place.placeId})}">
+                    </span>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </div>
+
+</div>
+
+
+<!-- FOOTER -->
+<footer class="bg-dark text-light py-3">
+
+    <div class="container text-center small">
+        &copy; 2026 Nomad Network · Travel Smarter, Travel Safer
+    </div>
+
+</footer>
+
+
+<!-- SCRIPTS -->
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<script>
     document.addEventListener("DOMContentLoaded", function () {
-      const placeDivs = document.querySelectorAll("[data-lat]");
-      if (placeDivs.length === 0) return;
 
-      const first = placeDivs[0];
-      const lat = parseFloat(first.dataset.lat);
-      const lon = parseFloat(first.dataset.lon);
+        const placeElements =
+            document.querySelectorAll(".map-place-data");
 
-      var map = L.map('map').setView([lat, lon], 10);
+        const locations = [];
 
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; OpenStreetMap contributors'
-      }).addTo(map);
+        placeElements.forEach(element => {
 
-      const markers = [];
+            const lat = parseFloat(element.dataset.lat);
+            const lon = parseFloat(element.dataset.lon);
 
-      placeDivs.forEach(div => {
-        const lat = parseFloat(div.dataset.lat);
-        const lon = parseFloat(div.dataset.lon);
-        const name = div.dataset.name;
-        const desc = div.dataset.desc;
+            if (Number.isFinite(lat) &&
+                Number.isFinite(lon) &&
+                lat >= -90 && lat <= 90 &&
+                lon >= -180 && lon <= 180) {
 
-        const marker = L.marker([lat, lon])
-          .addTo(map)
-          .bindPopup(`<b>${name}</b><br>${desc}`);
-        markers.push(marker);
-      });
+                locations.push({
+                    lat: lat,
+                    lon: lon,
+                    name: element.dataset.name,
+                    url: element.dataset.url
+                });
 
-      // Fit all markers into view
-      const group = new L.featureGroup(markers);
-      
+            }
+
+        });
+
+
+        if (locations.length === 0) {
+
+            document.getElementById("map").style.display = "none";
+            document.getElementById("map-message").style.display = "block";
+
+            return;
+        }
+
+
+        // Initialize map
+        const map = L.map("map");
+
+
+        // OpenStreetMap tiles
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+
+            attribution: '&copy; OpenStreetMap contributors'
+
+        }).addTo(map);
+
+
+        // Add markers
+        const markers = [];
+
+        locations.forEach(location => {
+
+            const marker = L.marker([
+                location.lat,
+                location.lon
+            ]).addTo(map);
+
+
+            // Safely create popup content
+            const popup = document.createElement("div");
+
+            const title = document.createElement("strong");
+            title.textContent = location.name;
+
+            const link = document.createElement("a");
+            link.href = location.url;
+            link.textContent = "View place";
+            link.className = "d-block mt-2";
+
+            popup.appendChild(title);
+            popup.appendChild(link);
+
+            marker.bindPopup(popup);
+
+            markers.push(marker);
+
+        });
+
+
+        // Automatically fit all markers
+        const group = L.featureGroup(markers);
+
+        map.fitBounds(group.getBounds(), {
+            padding: [40, 40],
+            maxZoom: 12
+        });
+
     });
-  </script>
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js">
+</script>
+
 </body>
 </html>

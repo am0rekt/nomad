@@ -1,109 +1,304 @@
+
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
-    <title th:text="${place.name} + ' - Details'">Place Details</title>
-    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${place.name} + ' - Nomad Network'">Place Details</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+
+        .place-header {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        .section-title {
+            font-weight: 700;
+            margin-bottom: 22px;
+        }
+
+        .card {
+            border: none;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .post-card {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .post-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+        }
+
+        .post-image {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+        }
+
+        .scam-card {
+            border-left: 5px solid #dc3545;
+        }
+
+        footer {
+            margin-top: 60px;
+        }
+    </style>
 </head>
 
-<body class="bg-gray-100">
+<body class="bg-light">
 
-<div class="container mx-auto p-6">
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/">Nomad Network</a>
 
-    <!-- Place Name -->
-    <h1 class="text-3xl font-bold mb-2"
-        th:text="${place.name}">Place Name</h1>
+        <div class="ms-auto d-flex align-items-center gap-3">
+            <a href="/" class="btn btn-outline-light btn-sm">
+                Back to Home
+            </a>
 
-    <!-- Place Description -->
-    <p class="text-gray-700 mb-6"
-       th:text="${place.description}">
-        Place description here...
-    </p>
+            <a th:if="${currentUser != null}"
+               th:href="@{/profile}"
+               class="btn btn-outline-light btn-sm"
+               th:text="${currentUser.userName}">
+                Profile
+            </a>
+        </div>
+    </div>
+</nav>
 
-    <!-- ================= SCAM ALERTS SECTION ================= -->
-    <h2 class="text-2xl font-semibold text-red-600 mb-4">
-        ⚠ Scam Alerts
-    </h2>
+<!-- MAIN CONTENT -->
+<div class="container mt-5">
 
-    <!-- No scams message -->
-    <div th:if="${#lists.isEmpty(scams)}"
-         class="text-gray-500 mb-6">
-        No scam alerts reported for this place.
+    <!-- PLACE HEADER -->
+    <div class="place-header mb-5">
+
+        <h1 class="fw-bold mb-2" th:text="${place.name}">
+            Place Name
+        </h1>
+
+        <p class="text-muted mb-3">
+            📍
+            <span th:text="${place.city}">City</span>,
+            <span th:text="${place.country}">Country</span>
+        </p>
+
+        <p class="text-secondary mb-0"
+           th:text="${place.description}">
+            Place description
+        </p>
+
     </div>
 
-    <!-- Scrollable scam container -->
-    <div th:if="${!#lists.isEmpty(scams)}"
-         class="mb-8"
-         style="max-height: 300px; overflow-y: auto; padding-right: 8px;">
 
-        <div th:each="scam : ${scams}"
-             class="bg-red-50 border border-red-300 rounded-lg p-4 shadow mb-4">
+    <!-- SCAM ALERTS -->
+    <section class="mb-5">
 
-            <h3 class="text-lg font-semibold text-red-700"
-                th:text="${scam.title}"></h3>
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h3 class="section-title mb-0">⚠️ Traveller Safety Alerts</h3>
+        </div>
 
-            <!-- break-all prevents long GGGGGGG text overflow -->
-            <p class="text-gray-700 mt-2 break-all"
-               th:text="${scam.description}"></p>
+        <!-- EMPTY STATE -->
+        <div th:if="${#lists.isEmpty(scams)}"
+             class="card shadow-sm p-4 text-center">
 
-            <p class="text-sm text-gray-500 mt-2">
-                Reported by 
-                <span th:text="${scam.createdBy.userName}"></span>
-                • 
-                <span th:text="${#temporals.format(scam.createdAt, 'dd MMM yyyy')}"></span>
+            <h5 class="fw-semibold">No safety alerts yet</h5>
+            <p class="text-muted mb-0">
+                No scam reports have been shared for this place.
             </p>
 
         </div>
 
-    </div>
-    <!-- ================= END SCAM SECTION ================= -->
+        <!-- SCAM LIST -->
+        <div class="row g-3">
+
+            <div class="col-md-6"
+                 th:each="scam : ${scams}">
+
+                <div class="card shadow-sm scam-card h-100">
+
+                    <div class="card-body">
+
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+
+                            <h5 class="fw-bold"
+                                th:text="${scam.title}">
+                                Scam title
+                            </h5>
+
+                            <span th:if="${scam.severity != null}"
+                                  class="badge"
+                                  th:classappend="${scam.severity.toString() == 'HIGH'} ? ' bg-danger' : (${scam.severity.toString() == 'MEDIUM'} ? ' bg-warning text-dark' : ' bg-secondary')"
+                                  th:text="${scam.severity}">
+                                HIGH
+                            </span>
+
+                        </div>
+
+                        <p class="text-secondary"
+                           th:text="${scam.description}">
+                            Scam description
+                        </p>
+
+                        <p class="small text-muted mb-3">
+                            Reported by:
+                            <span th:text="${scam.createdBy.userName}">User</span>
+                            <br>
+                            <span th:text="${#temporals.format(scam.createdAt, 'dd MMM yyyy')}">
+                                Date
+                            </span>
+                        </p>
+
+                        <hr>
+
+                        <!-- REPORT BUTTON -->
+                        <form th:if="${currentUser != null
+                                      and currentUser.userID != scam.createdBy.userID}"
+                              th:action="@{/scams/{id}/report(id=${scam.scamID})}"
+                              method="post"
+                              class="mb-2">
+
+                            <div class="mb-2">
+                                <input type="text"
+                                       name="reason"
+                                       class="form-control form-control-sm"
+                                       placeholder="Reason for reporting"
+                                       required>
+                            </div>
+
+                            <button type="submit"
+                                    class="btn btn-outline-danger btn-sm">
+                                Report Alert
+                            </button>
+
+                        </form>
+
+                        <!-- DELETE BUTTON -->
+                        <form th:if="${currentUser != null
+                                      and (currentUser.userID == scam.createdBy.userID
+                                      or currentUser.role.toString() == 'ADMIN')}"
+                              th:action="@{/scams/{id}/delete(id=${scam.scamID})}"
+                              method="post">
+
+                            <button type="submit"
+                                    class="btn btn-danger btn-sm"
+                                    onclick="return confirm('Are you sure you want to delete this alert?')">
+                                Delete Alert
+                            </button>
+
+                        </form>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </section>
 
 
-    <!-- ================= POSTS SECTION ================= -->
-    <div th:if="${!#lists.isEmpty(posts)}"
-         class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <!-- TRAVELLER EXPERIENCES -->
+    <section>
 
-        <a th:each="post : ${posts}"
-           th:href="@{/posts/{postID}(postID=${post.postID})}"
-           class="block bg-white rounded-lg shadow-md hover:shadow-lg transition overflow-hidden">
+        <h3 class="section-title">🌍 Traveller Experiences</h3>
 
-            
+        <!-- EMPTY STATE -->
+        <div th:if="${#lists.isEmpty(posts)}"
+             class="card shadow-sm p-4 text-center">
 
-            <img th:if="${post.postUrl != null}"
-                 th:src="${post.postUrl}"
-                 class="w-full h-56 object-cover">
+            <h5 class="fw-semibold">No experiences shared yet</h5>
 
-            <div class="p-4">
+            <p class="text-muted mb-0">
+                Be the first traveller to share an experience from this place.
+            </p>
 
-                <h3 class="text-lg font-semibold mb-2"
-                    th:text="${post.title}"></h3>
+        </div>
 
-                <p class="text-gray-700 text-sm mb-3"
-                   th:text="${post.content}"></p>
+        <!-- POSTS GRID -->
+        <div class="row g-4">
 
-                <p class="text-xs text-gray-500">
-                    Posted by 
-                    <span th:text="${post.userName}"></span>
-                </p>
+            <div class="col-md-6 col-lg-4"
+                 th:each="post : ${posts}">
+
+                <a th:href="@{/posts/{id}(id=${post.postID})}"
+                   class="text-decoration-none text-dark">
+
+                    <div class="card shadow-sm h-100 post-card">
+
+                        <img th:if="${post.postUrl != null}"
+                             th:src="${post.postUrl}"
+                             class="post-image"
+                             alt="Travel experience">
+
+                        <img th:unless="${post.postUrl != null}"
+                             src="/images/placeholder.jpg"
+                             class="post-image"
+                             alt="No image available">
+
+                        <div class="card-body">
+
+                            <h5 class="card-title fw-semibold"
+                                th:text="${post.title}">
+                                Post title
+                            </h5>
+
+                            <p class="text-muted small mb-2">
+                                By
+                                <span th:text="${post.userName}">User</span>
+                                ·
+                                <span th:text="${#temporals.format(post.createdAt, 'dd MMM yyyy')}">
+                                    Date
+                                </span>
+                            </p>
+
+                            <p class="text-secondary"
+                               th:text="${post.content}">
+                                Post content
+                            </p>
+
+                            <span class="text-primary fw-semibold small">
+                                Read Experience →
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </a>
 
             </div>
 
-        </a>
+        </div>
 
-    </div>
-    <!-- ================= END POSTS SECTION ================= -->
-
-
-    <!-- Back Link -->
-    <div class="mt-6">
-        <a th:href="@{/}"
-           class="text-blue-500 hover:underline">
-            ← Back to Home
-        </a>
-    </div>
+    </section>
 
 </div>
 
+
+<!-- FOOTER -->
+<footer class="bg-dark text-light py-3">
+    <div class="container text-center small">
+        &copy; 2026 Nomad Network · Travel Smarter, Travel Safer
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js">
+</script>
+
 </body>
 </html>
+
 

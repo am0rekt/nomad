@@ -1,0 +1,106 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Scam Reports - Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 min-h-screen">
+
+<div class="container mx-auto p-6">
+
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-3xl font-bold text-gray-800">
+            Scam Reports
+        </h1>
+
+        <a th:href="@{/admin/dashboard}"
+           class="bg-gray-700 text-white px-4 py-2 rounded hover:bg-gray-800">
+            Back to Dashboard
+        </a>
+    </div>
+
+    <div th:if="${#lists.isEmpty(scamReports)}"
+         class="bg-white p-6 rounded shadow text-gray-500">
+        No scam reports available.
+    </div>
+
+    <div th:each="report : ${scamReports}"
+         class="bg-white rounded-lg shadow p-6 mb-5 border-l-4 border-red-500">
+
+        <div class="flex justify-between items-start">
+            <h2 class="text-xl font-semibold text-red-700"
+                th:text="${report.scamAlert.title}">
+                Scam title
+            </h2>
+
+            <span class="text-sm text-gray-500"
+                  th:text="${#temporals.format(report.reportedAt, 'dd MMM yyyy HH:mm')}">
+            </span>
+        </div>
+
+        <p class="text-gray-700 mt-3"
+           th:text="${report.scamAlert.description}">
+        </p>
+
+        <div class="mt-4 text-sm text-gray-600 space-y-1">
+
+            <p>
+                <strong>Original creator:</strong>
+                <span th:text="${report.scamAlert.createdBy.userName}"></span>
+            </p>
+
+            <p>
+                <strong>Reported by:</strong>
+                <span th:text="${report.reportedBy.userName}"></span>
+            </p>
+
+            <p>
+                <strong>Reason:</strong>
+                <span th:text="${report.reason}"></span>
+            </p>
+
+            <p>
+                <strong>Severity:</strong>
+                <span th:text="${report.scamAlert.severity}"></span>
+            </p>
+
+        </div>
+
+		<div class="mt-4 flex gap-3 flex-wrap items-center">
+
+		    <a th:href="@{/places/{id}(id=${report.scamAlert.place.placeID})}"
+		       class="text-blue-600 hover:underline">
+		        View Original Place
+		    </a>
+
+		    <form th:action="@{/admin/scam-reports/{id}/dismiss(id=${report.id})}"
+		          method="post"
+		          onsubmit="return confirm('Dismiss this report? The scam alert will remain.');">
+
+		        <button type="submit"
+		                class="bg-gray-600 text-white px-4 py-2 rounded hover:bg-gray-700">
+		            Dismiss Report
+		        </button>
+		    </form>
+
+		    <form th:action="@{/admin/scam-reports/{id}/delete-scam(id=${report.id})}"
+		          method="post"
+		          onsubmit="return confirm('Delete this scam alert and all its reports?');">
+
+		        <button type="submit"
+		                class="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700">
+		            Delete Scam
+		        </button>
+		    </form>
+
+		</div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

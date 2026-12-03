@@ -24,6 +24,8 @@ import com.nomadnetwork.services.AdminService;
 import com.nomadnetwork.services.DashboardService;
 import com.nomadnetwork.services.PostService;
 import com.nomadnetwork.services.ReportService;
+import com.nomadnetwork.entity.ScamReport;
+import com.nomadnetwork.repository.ScamReportRepository;
 
 @Controller
 @RequestMapping("/admin")
@@ -51,6 +53,8 @@ public class AdminPageController {
 	
 	@Autowired
 	private ScamAlertRepository scamAlertRepository;
+	@Autowired
+	private ScamReportRepository scamReportRepository;
 	
 	
 	@GetMapping("/dashboard")
@@ -70,6 +74,8 @@ public class AdminPageController {
 	     
 	     model.addAttribute("reportsCount", reportService.getReportCount());
 	     model.addAttribute("reports", reportService.getAllReports());
+	     long scamReportCount = scamReportRepository.count();
+	     model.addAttribute("scamReportCount", scamReportCount);
 	     
         return "admin/dashboard";
     }
@@ -173,6 +179,41 @@ public class AdminPageController {
         }
 
         return "redirect:/admin/users";
+    }
+    
+    @GetMapping("/scam-reports")
+    public String viewScamReports(Model model) {
+
+        List<ScamReport> reports =
+                scamReportRepository.findAllByOrderByReportedAtDesc();
+
+        model.addAttribute("scamReports", reports);
+
+        return "admin/scam-reports";
+    }
+    
+    @PostMapping("/scam-reports/{id}/dismiss")
+    public String dismissScamReport(@PathVariable Long id) {
+
+        scamReportRepository.deleteById(id);
+
+        return "redirect:/admin/scam-reports";
+    }
+    
+    @PostMapping("/scam-reports/{id}/delete-scam")
+    public String deleteReportedScam(@PathVariable Long id) {
+
+        ScamReport report = scamReportRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Report not found"));
+
+        ScamAlert scam = report.getScamAlert();
+
+        scamReportRepository.deleteAll(
+                scamReportRepository.findByScamAlert(scam));
+
+        scamAlertRepository.delete(scam);
+
+        return "redirect:/admin/scam-reports";
     }
 }
 
