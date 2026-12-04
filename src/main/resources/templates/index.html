@@ -20,6 +20,39 @@
 	        transform: translateY(-4px);
 	        box-shadow: 0 6px 18px rgba(0,0,0,0.12);
 	    }
+		
+		.post-masonry {
+		    columns: 3;
+		    column-gap: 1.5rem;
+		}
+
+		.post-item {
+		    break-inside: avoid;
+		    margin-bottom: 1.5rem;
+		}
+
+		.post-item .card {
+		    height: auto;
+		}
+
+		.post-item img {
+		    width: 100%;
+		    height: auto;
+		    display: block;
+		    object-fit: contain;
+		}
+
+		@media (max-width: 991px) {
+		    .post-masonry {
+		        columns: 2;
+		    }
+		}
+
+		@media (max-width: 575px) {
+		    .post-masonry {
+		        columns: 1;
+		    }
+		}
 	</style>
 </head>
 
@@ -96,43 +129,47 @@
     </div>
 
 	<!-- FEED GRID -->
-	<div class="row g-4">
+	<div class="post-masonry">
 
-	    <!-- POST CARD -->
-		<div class="col-md-6 col-lg-4" th:each="post : ${posts}">
+	    <div class="post-item" th:each="post : ${posts}">
 
 	        <a th:href="@{/posts/{id}(id=${post.postID})}"
 	           class="text-decoration-none text-dark">
 
-	            <div class="card shadow-sm h-100 border-0 hover-card">
+	            <div class="card shadow-sm border-0">
 
-	                <!-- IMAGE -->
 	                <img th:src="${post.postUrl != null ? post.postUrl : '/images/placeholder.jpg'}"
 	                     class="card-img-top"
-	                     alt="Place image" loading="lazy">>
+	                     alt="Place image"
+	                     loading="lazy">
 
-	                <!-- BODY -->
 	                <div class="card-body">
-	                    <h5 class="card-title fw-semibold"
-	                        th:text="${post.title}">Post title</h5>
 
-	                    <p class="text-muted mb-1">
-	                        📍 <span th:text="${post.placeName}">Place</span>
-	                    </p>
+	                    <h5 class="card-title" th:text="${post.title}"></h5>
 
-	                    <p class="text-muted small mb-2">
-	                        By <span th:text="${post.userName}">User</span> ·
-	                        <span th:text="${#temporals.format(post.createdAt,'dd MMM yyyy')}">Date</span>
-	                    </p>
+	                    <p class="text-muted mb-1"
+	                       th:text="${post.placeName}"></p>
+
+	                    <small class="text-muted">
+	                        By <span th:text="${post.userName}"></span>
+	                    </small>
+
+	                    <br>
+
+	                    <small class="text-muted"
+	                           th:text="${#temporals.format(post.createdAt, 'dd MMM yyyy')}">
+	                    </small>
+
 	                </div>
 
 	            </div>
+
 	        </a>
 
 	    </div>
 
 	</div>
-</div>
+	    
 
 <!-- FOOTER -->
 <footer class="bg-dark text-light mt-5 py-3">

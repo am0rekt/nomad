@@ -23,7 +23,7 @@
 
             <!-- Create Post -->
             <a sec:authorize="isAuthenticated()"
-               href="/create-post"
+			th:href="@{/posts/create}"
                class="bg-green-600 px-4 py-1 rounded text-sm hover:bg-green-700 transition">
                 + Create Post
             </a>
@@ -94,7 +94,9 @@
 
                 <div class="text-sm text-gray-500 mt-2">
                     <p>Email: <span th:text="${user.email}"></span></p>
-                    <p>Phone: <span th:text="${user.phone}"></span></p>
+					<p sec:authorize="isAuthenticated() and principal.username == #vars.user.email">
+					    Phone: <span th:text="${user.phone}"></span>
+					</p>
                 </div>
             </div>
         </div>
